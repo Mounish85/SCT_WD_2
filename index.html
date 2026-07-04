@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cyberpunk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Persuasive Chronometer & Focus Dashboard | SkillCraft</title>
+  <meta name="description" content="A premium, highly interactive stopwatch, countdown timer, and Pomodoro focus utility featuring visual lap analysis.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Top Header Settings & Toggles -->
+    <header class="app-header">
+      <div class="logo">
+        <!-- SVG stopwatch icon -->
+        <svg id="logo-clock-icon" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polyline points="12 7 12 12 15 15"></polyline>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+        </svg>
+        <span>Chronos<span style="color:var(--accent-secondary); font-weight: 300;">Flow</span></span>
+      </div>
+      
+      <div class="controls-header">
+        <!-- Audio Synth Feedback Toggle -->
+        <button class="sound-toggle" id="sound-btn" aria-label="Toggle sound feedback">
+          <svg id="sound-svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+          </svg>
+        </button>
+        
+        <!-- Theme selectors -->
+        <div class="theme-selector">
+          <div class="theme-dot active" data-select="cyberpunk" title="Cyberpunk Neon"></div>
+          <div class="theme-dot" data-select="emerald" title="Emerald Stealth"></div>
+          <div class="theme-dot" data-select="sunset" title="Sunset Glow"></div>
+          <div class="theme-dot" data-select="oled" title="Pure OLED Black"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Mode Navigation -->
+    <nav class="mode-nav">
+      <button class="mode-tab active" data-mode="stopwatch">Stopwatch</button>
+      <button class="mode-tab" data-mode="countdown">Countdown</button>
+      <button class="mode-tab" data-mode="pomodoro">Pomodoro Focus</button>
+    </nav>
+
+    <!-- Core App Dashboard Grid -->
+    <main class="dashboard-grid">
+      
+      <!-- Left Side: Circular Chronometer & Controls -->
+      <section class="glass-panel timer-container">
+        
+        <div class="timer-circle-wrapper">
+          <!-- Radial SVG Progress Ring -->
+          <svg class="timer-svg" viewBox="0 0 300 300">
+            <defs>
+              <linearGradient id="timer-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="var(--accent-secondary)" />
+                <stop offset="100%" stop-color="var(--accent-primary)" />
+              </linearGradient>
+            </defs>
+            <!-- Background circle -->
+            <circle class="timer-svg-bg" cx="150" cy="150" r="140"></circle>
+            <!-- Foreground animated circle -->
+            <circle class="timer-svg-progress" id="progress-circle" cx="150" cy="150" r="140"></circle>
+          </svg>
+          
+          <!-- Readouts inside the circle -->
+          <div class="timer-display">
+            <span class="timer-mode-label" id="current-mode-label">Stopwatch</span>
+            <div class="timer-time-readout">
+              <span id="display-time">00:00:00</span>
+              <span class="timer-ms-readout" id="display-ms">.00</span>
+            </div>
+            <span class="timer-sub-label" id="timer-sub-text">Ready</span>
+          </div>
+        </div>
+
+        <!-- Controls Row -->
+        <div class="controls-row">
+          <!-- Left auxiliary button (Lap / Add / Split) -->
+          <button class="btn-ctrl btn-secondary-ctrl" id="left-btn" aria-label="Lap or Split time">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v1.5M3 21v-6m0 0l2.77-.693a9 9 0 016.208.682l.108.054a9 9 0 006.086.71l3.114-.732a1.125 1.125 0 00.902-1.104V5.367c0-.857-.912-1.453-1.729-1.164l-3.374 1.2c-1.34.477-2.793.687-4.24.617l-.053-.003a9.016 9.016 0 00-6.1 1.054L3 8.25" />
+            </svg>
+          </button>
+          
+          <!-- Center Action Button (Play / Pause / Resume) -->
+          <button class="btn-ctrl btn-primary-ctrl" id="main-btn" aria-label="Start stopwatch">
+            <!-- Play icon -->
+            <svg id="play-icon" width="30" height="30" fill="currentColor" viewBox="0 0 24 24" style="margin-left: 4px;">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </button>
+          
+          <!-- Right auxiliary button (Reset / Clear) -->
+          <button class="btn-ctrl btn-secondary-ctrl" id="right-btn" aria-label="Reset stopwatch" disabled>
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Mode-Specific Input: Countdown Scrollpicker -->
+        <div class="countdown-picker" id="countdown-selector">
+          <div class="countdown-input-group">
+            <label>
+              <span>Hours</span>
+              <input type="number" id="input-hours" class="countdown-number-input" min="0" max="99" value="00">
+            </label>
+            <span class="countdown-colon">:</span>
+            <label>
+              <span>Min</span>
+              <input type="number" id="input-minutes" class="countdown-number-input" min="0" max="59" value="05">
+            </label>
+            <span class="countdown-colon">:</span>
+            <label>
+              <span>Sec</span>
+              <input type="number" id="input-seconds" class="countdown-number-input" min="0" max="59" value="00">
+            </label>
+          </div>
+        </div>
+
+        <!-- Mode-Specific Info: Pomodoro cycles statistics -->
+        <div class="pomodoro-stats" id="pomo-stats-block">
+          <div class="pomo-stat-item">
+            <div class="pomo-stat-val" id="pomo-completed">0/4</div>
+            <div class="pomo-stat-label">Intervals</div>
+          </div>
+          <div class="pomo-stat-item">
+            <div class="pomo-stat-val" id="pomo-state-text">Focus</div>
+            <div class="pomo-stat-label">Phase</div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Right Side: Analytics Dashboard -->
+      <section class="glass-panel analytics-container">
+        
+        <div class="analytics-header">
+          <h2>Lap Analysis & Stats</h2>
+          <p id="analytics-subtitle">Record split intervals to review comparative timing details.</p>
+        </div>
+
+        <!-- Highlights Row -->
+        <div class="stats-dashboard">
+          <div class="stat-card">
+            <div class="stat-card-title">Fastest Lap</div>
+            <div class="stat-card-value" id="val-fastest-lap">--:--.--</div>
+            <div class="stat-card-badge badge-fastest" id="badge-fastest" style="display: none;">Lap 0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-title">Slowest Lap</div>
+            <div class="stat-card-value" id="val-slowest-lap">--:--.--</div>
+            <div class="stat-card-badge badge-slowest" id="badge-slowest" style="display: none;">Lap 0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-title">Total Laps</div>
+            <div class="stat-card-value" id="val-total-laps">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-title">Avg Lap Time</div>
+            <div class="stat-card-value" id="val-avg-lap">--:--.--</div>
+          </div>
+        </div>
+
+        <!-- Split Pane: Table & Bar Chart -->
+        <div class="lap-explorer-pane">
+          <!-- Table List -->
+          <div class="lap-list-wrapper">
+            <table class="lap-table" id="lap-table">
+              <thead>
+                <tr>
+                  <th>Lap</th>
+                  <th>Split Time</th>
+                  <th>Total Time</th>
+                </tr>
+              </thead>
+              <tbody id="lap-list-rows">
+                <!-- Rows added dynamically via JS -->
+              </tbody>
+            </table>
+            <div class="empty-state-text" id="lap-empty-text">No laps recorded yet.</div>
+          </div>
+
+          <!-- Bar Chart Graph -->
+          <div class="lap-graph-card">
+            <div class="graph-title">Relative Lap Comparison</div>
+            <div class="graph-bars-container" id="graph-container">
+              <div class="empty-state-text" id="graph-empty-text">Add laps to visualize.</div>
+              <!-- Bars added dynamically via JS -->
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>&copy; 2026 SkillCraft Technology Task 02. Crafted with performance HSL and synthesized oscillators.</p>
+    </footer>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
